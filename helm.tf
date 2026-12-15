@@ -249,9 +249,9 @@ resource "helm_release" "boomi_runtime_cloud" {
       # Storage configuration
       persistence = {
         enabled      = true
-        storageClass = "azurefile-nfs"
+        storageClass = ""
         accessModes  = ["ReadWriteMany"]
-        size         = var.runtime_storage_size
+        size         = "${var.netapp_volume_size_gib}Gi"
         
         existingClaim = "runtime-claim"
       }
