@@ -10,3 +10,6 @@ netapp_service_level = "Standard"
 netapp_pool_size_tb = 4
 netapp_volume_size_gib = 100
 netapp_root_access_enabled = false
+
+# Paste your OpenSSH public key, not the private key.
+bastion_ssh_public_key = "ssh-ed25519 REPLACE_ME"
