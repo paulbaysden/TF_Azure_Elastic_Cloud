@@ -1,7 +1,7 @@
 terraform {
   required_version = ">= 1.5"
   required_providers {
-    azurerm = { source = "hashicorp/azurerm", version = "~> 4.0" }
+    azurerm = { source = "hashicorp/azurerm", version = "~> 4.44" }
     kubernetes = { source = "hashicorp/kubernetes", version = "~> 2.30" }
     helm = { source = "hashicorp/helm", version = "~> 2.17" }
   }
@@ -39,7 +39,6 @@ resource "azurerm_subnet" "nodes" {
   resource_group_name = azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes = ["10.0.0.0/20"]
-  service_endpoints = ["Microsoft.Storage"]
 }
 resource "azurerm_user_assigned_identity" "aks" {
   name = "${var.aks_cluster_name}-identity"
@@ -61,7 +60,7 @@ resource "azurerm_kubernetes_cluster" "main" {
   oidc_issuer_enabled = true
   workload_identity_enabled = true
   api_server_access_profile {
-    authorized_ip_ranges = var.api_allowed_cidrs
+    authorized_ip_ranges = concat(var.api_allowed_cidrs, ["${azurerm_public_ip.bastion.ip_address}/32"])
   }
   identity {
     type = "UserAssigned"
@@ -76,6 +75,7 @@ resource "azurerm_kubernetes_cluster" "main" {
     max_count = var.enable_cluster_autoscaler ? var.system_max : null
     node_count = var.system_min
     node_labels = { workload = "system" }
+    os_disk_size_gb = 64
   }
   network_profile {
     network_plugin = "azure"
@@ -101,7 +101,8 @@ resource "azurerm_kubernetes_cluster_node_pool" "boomi" {
   max_count = var.enable_cluster_autoscaler ? var.boomi_max : null
   node_count = var.boomi_min
   node_labels = { workload = "boomi-cloud" }
-  node_taints = ["boomi-cloud=true:NoSchedule"]
+  os_disk_size_gb = 100
+  # No taint until Boomi-generated worker tolerations are verified.
   lifecycle {
     ignore_changes = [node_count]
   }
