@@ -4,3 +4,9 @@ azure_region = "eastus2"
 environment = "dev"
 # Supply TF_VAR_boomi_install_token via environment.
 enable_monitoring = false
+
+# Azure NetApp Files
+netapp_service_level = "Standard"
+netapp_pool_size_tb = 4
+netapp_volume_size_gib = 100
+netapp_root_access_enabled = false
