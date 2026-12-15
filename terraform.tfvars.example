@@ -1,0 +1,6 @@
+subscription_id = "YOUR-SUBSCRIPTION-ID"
+api_allowed_cidrs = ["YOUR-PUBLIC-IP/32"]
+azure_region = "eastus2"
+environment = "dev"
+# Supply TF_VAR_boomi_install_token via environment.
+enable_monitoring = false
