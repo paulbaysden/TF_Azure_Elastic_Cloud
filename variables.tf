@@ -134,11 +134,7 @@ variable "monitoring_namespace" {
 # STORAGE VARIABLES
 # ============================================================================
 
-variable "runtime_storage_size" {
-  description = "Size of the persistent volume claim for runtime"
-  type        = string
-  default     = "100Gi"
-}
+
 
 # ============================================================================
 # HELM CHART VARIABLES
@@ -249,4 +245,33 @@ variable "boomi_min" {
 variable "boomi_max" {
   type = number
   default = 6
+}
+
+variable "netapp_subnet_cidr" {
+  type = string
+  default = "10.0.32.0/24"
+}
+variable "netapp_service_level" {
+  type = string
+  default = "Standard"
+  validation {
+    condition = contains(["Standard", "Premium", "Ultra"], var.netapp_service_level)
+    error_message = "Choose Standard, Premium or Ultra."
+  }
+}
+variable "netapp_pool_size_tb" {
+  type = number
+  default = 4
+}
+variable "netapp_volume_size_gib" {
+  type = number
+  default = 100
+  validation {
+    condition = var.netapp_volume_size_gib >= 100
+    error_message = "Use at least 100 GiB for the runtime volume."
+  }
+}
+variable "netapp_root_access_enabled" {
+  type = bool
+  default = false
 }
