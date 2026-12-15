@@ -275,3 +275,12 @@ variable "netapp_root_access_enabled" {
   type = bool
   default = false
 }
+
+variable "bastion_ssh_public_key" {
+  description = "OpenSSH public key only; never supply a private key."
+  type = string
+}
+variable "bastion_vm_size" {
+  type = string
+  default = "Standard_B2s"
+}
