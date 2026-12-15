@@ -1,0 +1,5 @@
+# Deployment review
+
+Initial port, not validated. Install Azure CLI, Terraform, Helm and kubectl. Authenticate with az login. Copy terraform.tfvars.example to terraform.tfvars and set TF_VAR_boomi_install_token securely. Run terraform init, terraform fmt, terraform validate. Bootstrap with terraform apply -target=azurerm_kubernetes_cluster_node_pool.boomi, then plan and apply the remainder. Verify PVC, pods, KEDA and actual executions. Destroy workloads before cluster. Retained shares require separate cleanup.
+
+Confirm Boomi chart versions and values, NFS semantics, private endpoint provisioning permissions and DNS, worker tolerations and RBAC. Worker quotas require Boomi Platform configuration. No public application ingress, Key Vault, Azure Monitor, backup automation or remote state is configured. Network policies and quotas from AWS were omitted pending review. AKS local credentials and state contain secrets; secure state. Set a strong Grafana password if enabling monitoring. No live deployment or Terraform validation performed.
