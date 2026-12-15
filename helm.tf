@@ -16,10 +16,7 @@ resource "helm_release" "keda" {
 
   values = [
     jsonencode({
-      serviceAccount = {
-        create = false
-        name   = kubernetes_service_account.keda.metadata[0].name
-      }
+      # Use chart-managed service accounts.
 
       operator = {
         replicaCount = 2
@@ -67,7 +64,6 @@ resource "helm_release" "keda" {
 
   depends_on = [
     kubernetes_namespace.keda,
-    kubernetes_service_account.keda,
     azurerm_kubernetes_cluster.main
   ]
 
@@ -185,10 +181,12 @@ resource "helm_release" "boomi_elastic_controller" {
   depends_on = [
     kubernetes_namespace.boomi,
     kubernetes_service_account.boomi_workload,
-    helm_release.keda
+    helm_release.keda,
+    kubernetes_role_binding.boomi_manager,
+    kubernetes_cluster_role_binding.boomi_workload
   ]
 
-  timeout = 300
+  timeout = 600
 }
 
 # ============================================================================
@@ -364,7 +362,7 @@ resource "helm_release" "boomi_runtime_cloud" {
     helm_release.boomi_elastic_controller
   ]
 
-  timeout = 600
+  timeout = 1200
 }
 
 # ============================================================================
@@ -373,6 +371,12 @@ resource "helm_release" "boomi_runtime_cloud" {
 
 resource "helm_release" "kube_prometheus_stack" {
   count            = var.enable_monitoring ? 1 : 0
+  lifecycle {
+    precondition {
+      condition = try(length(var.grafana_admin_password) >= 12, false)
+      error_message = "Set a Grafana password of at least 12 characters when monitoring is enabled."
+    }
+  }
   name             = "monitoring"
   repository       = "https://prometheus-community.github.io/helm-charts"
   chart            = "kube-prometheus-stack"
@@ -384,7 +388,7 @@ resource "helm_release" "kube_prometheus_stack" {
     jsonencode({
       prometheus = {
         prometheusSpec = {
-          retention           = "15d"
+          retention           = "${var.prometheus_retention_days}d"
           retentionSize       = "10GB"
           scrapeInterval      = "30s"
           evaluationInterval  = "30s"
@@ -467,20 +471,6 @@ resource "helm_release" "kube_prometheus_stack" {
           size         = "10Gi"
         }
 
-        datasources = {
-          "datasources.yaml" = {
-            apiVersion = 1
-            datasources = [
-              {
-                name      = "Prometheus"
-                type      = "prometheus"
-                url       = "http://monitoring-kube-prometheus-prometheus:9090"
-                access    = "proxy"
-                isDefault = true
-              }
-            ]
-          }
-        }
       }
 
       alertmanager = {
