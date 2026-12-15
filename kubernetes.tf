@@ -56,16 +56,6 @@ resource "kubernetes_service_account" "boomi_workload" {
   depends_on = [kubernetes_namespace.boomi]
 }
 
-# KEDA Service Account 
-resource "kubernetes_service_account" "keda" {
-  metadata {
-    name      = "keda-operator"
-    namespace = kubernetes_namespace.keda.metadata[0].name
-  }
-
-  depends_on = [kubernetes_namespace.keda]
-}
-
 # ============================================================================
 # RBAC - CLUSTER ROLES
 # ============================================================================
@@ -198,10 +188,10 @@ resource "kubernetes_role_binding" "boomi_manager" {
 }
 
 # ============================================================================
-# NETWORK POLICIES (Optional - for network segmentation)
+# CONFIG MAP
 # ============================================================================
 
-# Allow traffic within Boomi namespace
+# Informational settings; configure actual quotas in Boomi Platform.
 resource "kubernetes_config_map" "boomi_config" {
   metadata {
     name      = "boomi-config"
