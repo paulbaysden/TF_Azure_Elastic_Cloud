@@ -37,8 +37,8 @@ resource "azurerm_netapp_volume" "runtime" {
   storage_quota_in_gb = var.netapp_volume_size_gib
   export_policy_rule {
     rule_index = 1
-    allowed_clients = ["10.0.0.0/20"]
-    protocols_enabled = ["NFSv4.1"]
+    allowed_clients = concat(azurerm_subnet.nodes.address_prefixes, azurerm_subnet.bastion.address_prefixes)
+    protocol = ["NFSv4.1"]
     unix_read_write = true
     root_access_enabled = var.netapp_root_access_enabled
   }
@@ -79,5 +79,5 @@ resource "kubernetes_persistent_volume_claim" "runtime" {
       requests = { storage = "${var.netapp_volume_size_gib}Gi" }
     }
   }
-  wait_until_bound = false
+  wait_until_bound = true
 }
